@@ -1,0 +1,144 @@
+openapi: 3.0.3
+info:
+  title: Сервис анализа сленга
+  version: 1.0.0
+  description: Принимает текст или аудио и управляет этапами анализа.
+  license:
+    name: Proprietary
+servers:
+- url: https://api.example.test
+paths:
+  /api/v1/analyses:
+    post:
+      summary: Создать анализ текста или аудио
+      security:
+      - bearerAuth: []
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                audioUrl:
+                  type: string
+                  format: uri
+              oneOf:
+              - required:
+                - text
+              - required:
+                - audioUrl
+            example:
+              text: That fit is fire, no cap.
+      responses:
+        '202':
+          description: Анализ принят
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analysisId:
+                    type: string
+                  status:
+                    type: string
+                    example: ACCEPTED
+        '400':
+          description: Некорректный запрос
+        '401':
+          description: Не авторизован
+        '503':
+          description: Сервис временно недоступен
+      operationId: createAnalysis
+  /api/v1/analyses/{analysisId}:
+    get:
+      summary: Получить статус и результат анализа
+      security:
+      - bearerAuth: []
+      parameters:
+      - in: path
+        name: analysisId
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Статус и результат
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analysisId:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - ACCEPTED
+                    - TRANSCRIBING
+                    - DETECTING
+                    - ENRICHING
+                    - CHECKING
+                    - COMPLETED
+                    - FAILED
+                  transcript:
+                    type: string
+                  slang:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SlangSpan'
+                  dictionary:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DictionaryItem'
+                  contextChecks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContextCheck'
+        '404':
+          description: Анализ не найден
+      operationId: getAnalysis
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    SlangSpan:
+      type: object
+      properties:
+        text:
+          type: string
+        start:
+          type: integer
+        end:
+          type: integer
+        confidence:
+          type: number
+    DictionaryItem:
+      type: object
+      properties:
+        term:
+          type: string
+        meaning:
+          type: string
+        example:
+          type: string
+    ContextCheck:
+      type: object
+      properties:
+        term:
+          type: string
+        appropriate:
+          type: boolean
+        explanation:
+          type: string

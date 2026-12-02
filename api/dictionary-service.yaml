@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: Словарь сленга
+  version: 1.0.0
+  description: Возвращает значения и примеры английского молодёжного сленга.
+  license:
+    name: Proprietary
+servers:
+- url: https://api.example.test
+paths:
+  /api/v1/entries/{term}:
+    get:
+      summary: Найти слово в словаре
+      security:
+      - bearerAuth: []
+      parameters:
+      - in: path
+        name: term
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Словарная запись
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictionaryEntry'
+        '404':
+          description: Слово не найдено
+      operationId: getDictionaryEntry
+  /internal/v1/enrichments:
+    post:
+      summary: Обогатить найденные сленговые слова
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - terms
+              properties:
+                terms:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Значения и примеры слов
+        '503':
+          description: Словарь временно недоступен
+        '400':
+          description: Некорректный запрос
+      operationId: enrichSlangTerms
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    DictionaryEntry:
+      type: object
+      properties:
+        term:
+          type: string
+        meaning:
+          type: string
+        register:
+          type: string
+        example:
+          type: string

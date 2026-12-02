@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: Детекция сленга
+  version: 1.0.0
+  description: Находит английский молодёжный сленг собственной нейросетевой моделью.
+  license:
+    name: Proprietary
+servers:
+- url: https://api.example.test
+paths:
+  /internal/v1/detections:
+    post:
+      summary: Найти сленг в тексте
+      parameters:
+      - in: header
+        name: X-Correlation-Id
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - analysisId
+              - text
+              properties:
+                analysisId:
+                  type: string
+                text:
+                  type: string
+                language:
+                  type: string
+                  default: en
+            example:
+              analysisId: demo-123
+              text: That fit is fire, no cap.
+              language: en
+      responses:
+        '200':
+          description: Найденные сленговые фрагменты
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  modelVersion:
+                    type: string
+                  spans:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SlangSpan'
+        '400':
+          description: Некорректный запрос
+        '503':
+          description: Модель недоступна
+      operationId: detectSlang
+      security: []
+  /internal/v1/models/active:
+    get:
+      summary: Получить активную версию модели
+      responses:
+        '200':
+          description: Версия модели
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  modelVersion:
+                    type: string
+                  status:
+                    type: string
+        '400':
+          description: Некорректный запрос
+      operationId: getActiveModel
+      security: []
+components:
+  schemas:
+    SlangSpan:
+      type: object
+      properties:
+        text:
+          type: string
+        start:
+          type: integer
+        end:
+          type: integer
+        confidence:
+          type: number

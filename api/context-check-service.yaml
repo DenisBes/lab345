@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Проверка уместности сленга
+  version: 1.0.0
+  description: Оценивает, подходит ли сленговое слово к предложению.
+  license:
+    name: Proprietary
+servers:
+- url: https://api.example.test
+paths:
+  /api/v1/context-checks:
+    post:
+      summary: Проверить слово в предложении
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - term
+              - sentence
+              properties:
+                term:
+                  type: string
+                sentence:
+                  type: string
+                intendedMeaning:
+                  type: string
+            example:
+              term: fire
+              sentence: That new album is fire.
+              intendedMeaning: excellent
+      responses:
+        '200':
+          description: Результат проверки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextCheck'
+        '400':
+          description: Некорректный запрос
+        '404':
+          description: Значение слова не найдено
+        '503':
+          description: Сервис недоступен
+      operationId: checkSlangContext
+  /internal/v1/context-checks:
+    post:
+      summary: Внутренняя проверка в общем анализе
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - analysisId
+              - term
+              - sentence
+              properties:
+                analysisId:
+                  type: string
+                term:
+                  type: string
+                sentence:
+                  type: string
+                dictionaryMeaning:
+                  type: string
+      responses:
+        '200':
+          description: Проверка выполнена
+        '503':
+          description: Сервис недоступен
+        '400':
+          description: Некорректный запрос
+      operationId: checkContextInternal
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ContextCheck:
+      type: object
+      properties:
+        term:
+          type: string
+        sentence:
+          type: string
+        appropriate:
+          type: boolean
+        score:
+          type: number
+        explanation:
+          type: string

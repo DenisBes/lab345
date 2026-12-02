@@ -1,0 +1,9 @@
+{
+  "info": {"name": "Slang microservices Lab 4 demo", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "item": [
+    {"name": "Health", "request": {"method": "GET", "url": "http://127.0.0.1:8000/health"}},
+    {"name": "Successful analysis", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Idempotency-Key","value":"postman-success-1"}], "body": {"mode":"raw","raw":"{\"text\":\"That outfit is fire, no cap!\",\"check_context\":true,\"sentence\":\"That outfit is fire, no cap!\"}"}, "url": "http://127.0.0.1:8000/api/v1/analyses"}},
+    {"name": "Failure and compensation", "request": {"method": "POST", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Idempotency-Key","value":"postman-failure-1"}], "body": {"mode":"raw","raw":"{\"text\":\"That outfit is fire\",\"fail_after_detection\":true}"}, "url": "http://127.0.0.1:8000/api/v1/analyses"}},
+    {"name": "Published events", "request": {"method": "GET", "url": "http://127.0.0.1:8000/internal/demo/events"}}
+  ]
+}

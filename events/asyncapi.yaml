@@ -1,0 +1,76 @@
+asyncapi: 2.6.0
+info:
+  title: События анализа сленга
+  version: 1.0.0
+  description: События между микросервисами во время обработки запроса.
+defaultContentType: application/json
+servers:
+  rabbitmq:
+    url: rabbitmq:5672
+    protocol: amqp
+    description: Очередь сообщений
+channels:
+  analysis.requested:
+    publish:
+      message:
+        $ref: '#/components/messages/AnalysisRequested'
+  analysis.text-ready:
+    publish:
+      message:
+        $ref: '#/components/messages/TextReady'
+  analysis.detection-ready:
+    publish:
+      message:
+        $ref: '#/components/messages/DetectionReady'
+  analysis.enrichment-ready:
+    publish:
+      message:
+        $ref: '#/components/messages/EnrichmentReady'
+  analysis.completed:
+    publish:
+      message:
+        $ref: '#/components/messages/AnalysisCompleted'
+  analysis.failed:
+    publish:
+      message:
+        $ref: '#/components/messages/AnalysisFailed'
+components:
+  messages:
+    AnalysisRequested:
+      name: AnalysisRequested
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+    TextReady:
+      name: TextReady
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+    DetectionReady:
+      name: DetectionReady
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+    EnrichmentReady:
+      name: EnrichmentReady
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+    AnalysisCompleted:
+      name: AnalysisCompleted
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+    AnalysisFailed:
+      name: AnalysisFailed
+      payload:
+        $ref: '#/components/schemas/AnalysisEvent'
+  schemas:
+    AnalysisEvent:
+      type: object
+      required: [analysisId, event, payload]
+      properties:
+        analysisId:
+          type: string
+          description: Идентификатор сквозного анализа
+        event:
+          type: string
+          description: Название события
+        payload:
+          type: object
+          description: Данные текущего шага

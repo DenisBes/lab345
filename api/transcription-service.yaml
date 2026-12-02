@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: Транскрибация аудио
+  version: 1.0.0
+  description: Преобразует аудио пользователя в текст.
+  license:
+    name: Proprietary
+servers:
+- url: https://api.example.test
+paths:
+  /internal/v1/transcriptions:
+    post:
+      summary: Создать задачу транскрибации
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - analysisId
+              - audioUrl
+              properties:
+                analysisId:
+                  type: string
+                audioUrl:
+                  type: string
+                  format: uri
+                language:
+                  type: string
+                  default: en
+      responses:
+        '202':
+          description: Задача принята
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobId:
+                    type: string
+                  status:
+                    type: string
+                    example: QUEUED
+        '400':
+          description: Некорректный запрос
+        '415':
+          description: Формат аудио не поддерживается
+        '503':
+          description: Сервис временно недоступен
+      operationId: createTranscription
+      security: []
+  /internal/v1/transcriptions/{jobId}:
+    get:
+      summary: Получить результат транскрибации
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Статус и распознанный текст
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobId:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - QUEUED
+                    - RUNNING
+                    - COMPLETED
+                    - FAILED
+                  transcript:
+                    type: string
+        '404':
+          description: Задача не найдена
+      operationId: getTranscription
+      security: []
