@@ -14,5 +14,3 @@ def test_each_service_has_own_database_file():
     assert (DATA_DIR / "dictionary.sqlite3").exists()
     assert (DATA_DIR / "context.sqlite3").exists()
 
-def test_demo_failure():
-    assert 1 == 2
